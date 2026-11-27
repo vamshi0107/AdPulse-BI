@@ -1,0 +1,6 @@
+{
+  "name": "AdPulse BI — Social Media Ad Performance Studio",
+  "description": "End-to-end social media ad analytics dashboard featuring interactive CSV ETL cleaning, MySQL query workbench, Scikit-learn style linear regression modeling, and executive BI reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
