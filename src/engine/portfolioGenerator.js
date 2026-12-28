@@ -1,24 +1,7 @@
-import { CleaningAudit, RegressionResult } from '../types/adData';
-import { KpiSummary, PlatformAggregate } from './etl';
-
-export interface PortfolioFiles {
-  readme: string;
-  etlPython: string;
-  mysqlSql: string;
-  modelPython: string;
-}
-
-export function generatePortfolioFiles(params: {
-  datasetName: string;
-  audit: CleaningAudit;
-  kpi: KpiSummary;
-  byPlatform: PlatformAggregate[];
-  regression: RegressionResult;
-}): PortfolioFiles {
+function generatePortfolioFiles(params) {
   const { datasetName, audit, kpi, byPlatform, regression } = params;
   const topPlatform = byPlatform[0];
   const bestRoasPlatform = [...byPlatform].sort((a, b) => b.roas - a.roas)[0];
-
   const etlPython = `"""
 etl_pipeline.py
 Extract raw social media ad campaign CSV, clean & engineer KPIs with Pandas/NumPy,
@@ -117,7 +100,6 @@ if __name__ == "__main__":
     clean_df.to_csv(CLEAN_CSV_PATH, index=False)
     load_to_mysql(clean_df)
 `;
-
   const mysqlSql = `-- schema_and_queries.sql
 -- MySQL DDL + Analytical SQL Queries for Social Media Ad Performance Dashboard
 
@@ -205,7 +187,6 @@ FROM ad_campaigns
 WHERE spend > 75000 AND ctr < 2.2
 ORDER BY spend DESC;
 `;
-
   const modelPython = `"""
 train_model.py
 Train and evaluate a Scikit-learn Linear Regression model to predict
@@ -260,7 +241,6 @@ predictions_df["predicted_" + TARGET] = np.round(y_pred_test, 1)
 predictions_df.to_csv("data/model_predictions.csv", index=False)
 print("\\nSaved data/model_predictions.csv for Power BI reporting.")
 `;
-
   const readme = `# Social Media Ad Performance Dashboard
 
 End-to-end marketing analytics pipeline turning raw multi-platform ad campaign CSV data (**${datasetName}**) into a cleaned MySQL warehouse, a Scikit-learn Linear Regression forecast model, and an executive Power BI-style performance dashboard.
@@ -274,10 +254,10 @@ Raw Kaggle CSV  -->  Pandas / NumPy ETL  -->  MySQL (ad_campaigns)  -->  SQL Ana
 ## Key Findings (Live Dataset Snapshot)
 
 - **ETL Data Quality**: Processed **${audit.rawRowCount}** raw rows → **${audit.cleanedRowCount}** clean records (${audit.duplicatesRemoved} duplicates removed, ${audit.missingValuesHandled} missing values handled, ${audit.platformsStandardized} platform names standardized, ${audit.anomaliesRemoved} anomalies filtered).
-- **Total Spend & Scale**: **₹${kpi.totalSpend.toLocaleString('en-IN')}** invested across **${kpi.campaignCount}** campaigns delivering **${kpi.totalImpressions.toLocaleString('en-IN')}** impressions and **${kpi.totalClicks.toLocaleString('en-IN')}** clicks.
+- **Total Spend & Scale**: **₹${kpi.totalSpend.toLocaleString("en-IN")}** invested across **${kpi.campaignCount}** campaigns delivering **${kpi.totalImpressions.toLocaleString("en-IN")}** impressions and **${kpi.totalClicks.toLocaleString("en-IN")}** clicks.
 - **Efficiency Benchmarks**: Blended **${kpi.avgCtr}% CTR**, **₹${kpi.avgCpc.toFixed(2)} CPC**, **₹${kpi.avgCpa.toFixed(2)} CPA**, and **${kpi.blendedRoas.toFixed(2)}x ROAS**.
-${topPlatform ? `- **Top Volume Channel**: **${topPlatform.platform}** led budget allocation (₹${topPlatform.spend.toLocaleString('en-IN')} spend, ${topPlatform.clicks.toLocaleString('en-IN')} clicks).` : ''}
-${bestRoasPlatform ? `- **Highest Efficiency Channel**: **${bestRoasPlatform.platform}** achieved **${bestRoasPlatform.roas.toFixed(2)}x ROAS** at **₹${bestRoasPlatform.cpc.toFixed(2)} CPC**.` : ''}
+${topPlatform ? `- **Top Volume Channel**: **${topPlatform.platform}** led budget allocation (₹${topPlatform.spend.toLocaleString("en-IN")} spend, ${topPlatform.clicks.toLocaleString("en-IN")} clicks).` : ""}
+${bestRoasPlatform ? `- **Highest Efficiency Channel**: **${bestRoasPlatform.platform}** achieved **${bestRoasPlatform.roas.toFixed(2)}x ROAS** at **₹${bestRoasPlatform.cpc.toFixed(2)} CPC**.` : ""}
 - **Predictive Model Performance**: Linear Regression predicting **${regression.target}** achieved a Test **R² = ${regression.r2Test.toFixed(4)}** (RMSE: ${regression.rmseTest}, MAE: ${regression.maeTest}).
 
 ## Repository Structure
@@ -303,6 +283,8 @@ mysql -u root -p < schema_and_queries.sql
 python train_model.py
 \`\`\`
 `;
-
   return { readme, etlPython, mysqlSql, modelPython };
 }
+export {
+  generatePortfolioFiles
+};

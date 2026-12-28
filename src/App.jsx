@@ -11,13 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ActiveTab,
-  CleaningConfig,
-  DatasetPresetId,
-  RawAdRecord,
-  RegressionConfig,
-} from './types/adData';
-import {
   DATASET_PRESETS,
   getPresetRawDataset,
   parseUploadedCsv,
@@ -34,13 +27,7 @@ import { SqlWorkbenchView } from './components/SqlWorkbenchView';
 import { PredictionLabView } from './components/PredictionLabView';
 import { PortfolioExportView } from './components/PortfolioExportView';
 
-const NAV_ITEMS: {
-  id: ActiveTab;
-  label: string;
-  section: string;
-  subtitle: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
+const NAV_ITEMS = [
   {
     id: 'dashboard',
     label: 'Overview',
@@ -78,7 +65,7 @@ const NAV_ITEMS: {
   },
 ];
 
-const BrandMark: React.FC = () => (
+const BrandMark = () => (
   <svg
     width="26"
     height="26"
@@ -96,17 +83,17 @@ const BrandMark: React.FC = () => (
 );
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const [activePreset, setActivePreset] = useState<DatasetPresetId>('multi-platform');
-  const [customRawRows, setCustomRawRows] = useState<RawAdRecord[] | null>(null);
-  const [customDatasetName, setCustomDatasetName] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState('multi-platform');
+  const [customRawRows, setCustomRawRows] = useState(null);
+  const [customDatasetName, setCustomDatasetName] = useState(null);
+  const [uploadError, setUploadError] = useState(null);
 
-  const [cleaningConfig, setCleaningConfig] = useState<CleaningConfig>(DEFAULT_CLEANING_CONFIG);
+  const [cleaningConfig, setCleaningConfig] = useState(DEFAULT_CLEANING_CONFIG);
 
-  const [regressionConfig, setRegressionConfig] = useState<RegressionConfig>({
+  const [regressionConfig, setRegressionConfig] = useState({
     target: 'clicks',
     useSpend: true,
     useImpressions: true,
@@ -114,7 +101,7 @@ export default function App() {
     testSplitRatio: 0.2,
   });
 
-  const headerFileInputRef = useRef<HTMLInputElement | null>(null);
+  const headerFileInputRef = useRef(null);
 
   const rawRows = useMemo(() => {
     if (activePreset === 'custom' && customRawRows) return customRawRows;
@@ -144,12 +131,12 @@ export default function App() {
     );
   }, [activePreset, customDatasetName]);
 
-  const handleSelectPreset = (preset: DatasetPresetId) => {
+  const handleSelectPreset = (preset) => {
     setUploadError(null);
     setActivePreset(preset);
   };
 
-  const handleUploadCsvFile = (file: File) => {
+  const handleUploadCsvFile = (file) => {
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result ?? '');
@@ -170,7 +157,7 @@ export default function App() {
 
   const activeNav = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
 
-  const handleNavClick = (id: ActiveTab) => {
+  const handleNavClick = (id) => {
     setActiveTab(id);
     setMobileNavOpen(false);
   };
